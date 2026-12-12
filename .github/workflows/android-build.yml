@@ -29,7 +29,7 @@ jobs:
       - name: Set up Gradle (cache disabled due to flaky cache service)
         uses: gradle/actions/setup-gradle@v3
         with:
-          cache: false
+          cache-disabled: true
 
       - name: Build debug and run unit tests
         run: gradle :app:assembleDebug :app:test
