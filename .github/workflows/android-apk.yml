@@ -23,7 +23,7 @@ jobs:
         with:
           accept-android-sdk-licenses: true
           cmdline-tools-version: 12266719
-          packages: 'platforms;android-36 ndk;28.2.13676358 cmake;3.22.1 platform-tools'
+          packages: 'platforms;android-34 ndk;28.2.13676358 cmake;3.22.1 platform-tools'
 
       - name: Set up Gradle (cache disabled due to flaky cache service)
         uses: gradle/actions/setup-gradle@v3

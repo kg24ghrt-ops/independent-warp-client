@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 
 [dependencies]
-tauri = { version = "1.6", features = ["dialog-all", "fs-all", "shell-all", "notification"] }
+tauri = { version = "1", features = ["dialog-all", "fs-all", "shell-all", "notification"] }
 
 [build-dependencies]
-tauri-build = { version = "1.6", features = [] }
+tauri-build = { version = "1", features = [] }
