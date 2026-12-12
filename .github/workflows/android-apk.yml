@@ -13,7 +13,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: 17
@@ -24,8 +24,10 @@ jobs:
           sdkmanager "ndk;28.2.13676358" "cmake;3.22.1" >/dev/null 2>&1 || true
           echo "ANDROID_NDK_HOME=${ANDROID_HOME}/ndk/28.2.13676358" >> $GITHUB_ENV
 
-      - name: Set up Gradle
+      - name: Set up Gradle (cache disabled due to flaky cache service)
         uses: gradle/actions/setup-gradle@v3
+        with:
+          cache: false
 
       - name: Assemble debug APK
         run: gradle :app:assembleDebug
