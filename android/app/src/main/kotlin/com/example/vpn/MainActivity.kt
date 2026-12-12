@@ -1,7 +1,12 @@
 package com.example.vpn
 
+import android.app.PendingIntent
 import android.content.Intent
+import android.net.VpnService
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.HandlerThread
 import android.view.View
 import android.widget.Button
 import android.widget.TextView
@@ -38,7 +43,7 @@ class MainActivity : AppCompatActivity() {
         if (VpnService.isPrepared(this)) {
             toggleVpn()
         } else {
-            val intent = Intent(android.net.VpnService.ACTION_VPN_SERVICE)
+            val intent = Intent(VpnService.ACTION_VPN_SERVICE)
             startActivityForResult(intent, REQUEST_VPN_PERMISSION)
         }
     }
@@ -49,7 +54,7 @@ class MainActivity : AppCompatActivity() {
             stopService(intent)
         } else {
             if (startService(intent) == null) {
-                Toast.makeText(this, R.string.vpn_error.format("could not start service"), Toast.LENGTH_LONG).show()
+                Toast.makeText(this, getString(R.string.vpn_error, "could not start service"), Toast.LENGTH_LONG).show()
             }
         }
         updateUI()
@@ -68,8 +73,6 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun isServiceRunning(): Boolean {
-        // Heuristic: reflect on connection state via status text is unreliable;
-        // track locally instead.
         return connectButton.text.toString() == getString(R.string.vpn_disconnect)
     }
 
