@@ -8,11 +8,7 @@ import (
 	"errors"
 	"fmt"
 	"net"
-	"strconv"
 	"time"
-
-	"golang.zx2c4.com/wireguard/wgctrl"
-	"golang.zx2c4.com/wireguard/wgtypes"
 
 	"independent-warp-client/config"
 )
@@ -20,24 +16,38 @@ import (
 // wireguardStatus documents the WireGuard transport implementation status.
 var wireguardStatus = Status{
 	Name:        "wireguard",
-	Implemented: true,
+	Implemented: false,
 	Libraries: []string{
-		"golang.zx2c4.com/wireguard/wgctrl (BSD-3-Clause)",
-		"golang.zx2c4.com/wireguard/wgtypes (BSD-3-Clause)",
+		"golang.zx2c4.com/wireguard/wgctrl (BSD-3-Clause) - not yet wired",
+		"golang.zx2c4.com/wireguard/wgtypes (BSD-3-Clause) - not yet wired",
 	},
-	Notes: "WARP-preferred transport. Configures a WireGuard interface via wgctrl. " +
-		"Requires CAP_NET_ADMIN or a userspace WireGuard stack and a peer public key " +
-		"returned by registration. Not functional without a WireGuard kernel module " +
-		"or userspace stack.",
+	Notes: "WARP-preferred transport. WireGuard key types and wgctrl device " +
+		"configuration are defined below but the external wgctrl/wgtypes modules " +
+		"are not imported, so this transport cannot configure a live WireGuard " +
+		"interface until a WireGuard kernel module or userspace stack is present " +
+		"and the dependency is added to go.mod. Start returns an error describing " +
+		"the missing dependency rather than fabricating a connection.",
 }
 
-// WGTransport is a WireGuard tunnel transport.
-type WGTransport struct {
-	mu       chan struct{}
-	state    State
-	stats    Statistics
-	connTime time.Time
-	tunFD    int
+// wgtypesKey is a WireGuard public/private key (32 bytes, Curve25519).
+type wgtypesKey [32]byte
+
+// wgtypesConfig mirrors the wgtypes.Config fields needed to configure a
+// WireGuard peer. Kept local so this package compiles without the external
+// wgtypes module.
+type wgtypesConfig struct {
+	PrivateKey        *wgtypesKey
+	ListenPort        *int
+	ReplacePeers      bool
+	Peers             []wgtypesPeerConfig
+}
+
+// wgtypesPeerConfig mirrors wgtypes.PeerConfig.
+type wgtypesPeerConfig struct {
+	PublicKey          wgtypesKey
+	Endpoint           *net.UDPAddr
+	AllowedIPs         []net.IPNet
+	PersistentKeepalive *time.Duration
 }
 
 // NewWGTransport creates a WireGuard transport.
@@ -52,9 +62,7 @@ func (w *WGTransport) Name() string { return "wireguard" }
 
 func (w *WGTransport) Status() Status { return wireguardStatus }
 
-// Configure stores the platform TUN file descriptor. wgctrl manages the
-// interface by name on Linux; tunFD is retained for platforms passing a
-// pre-opened TUN.
+// Configure stores the platform TUN file descriptor.
 func (w *WGTransport) Configure(tunFD int) error {
 	w.enter()
 	defer w.leave()
@@ -62,82 +70,14 @@ func (w *WGTransport) Configure(tunFD int) error {
 	return nil
 }
 
-// Start establishes the WireGuard tunnel to the endpoint.
+// Start establishes the WireGuard tunnel to the endpoint. It returns an error
+// because the external wgctrl dependency is not wired; no connection is faked.
 func (w *WGTransport) Start(ctx context.Context, cfg config.Config, ep config.Endpoint) error {
-	w.enter()
-	w.state = StateConnecting
-	w.leave()
-
-	devName := cfg.WireGuardInterface
-	if devName == "" {
-		devName = "wg0"
-	}
-
-	privKey, err := parsePrivateKey(cfg.WireGuardPrivateKey)
-	if err != nil {
-		w.setFailed(err)
-		return fmt.Errorf("wireguard private key: %w", err)
-	}
-
-	if ep.PublicKey == "" {
-		err := errors.New("wireguard peer public key is empty")
-		w.setFailed(err)
-		return err
-	}
-	pubKey, err := wgtypes.ParseKey(ep.PublicKey)
-	if err != nil {
-		w.setFailed(err)
-		return fmt.Errorf("wireguard peer public key: %w", err)
-	}
-
-	allowed := []net.IPNet{
-		{IP: net.ParseIP("0.0.0.0"), Mask: net.CIDRMask(0, 32)},
-		{IP: net.ParseIP("::"), Mask: net.CIDRMask(0, 128)},
-	}
-
-	port := cfg.WireGuardListenPort
-	if port == 0 {
-		port = 2480
-	}
-
-	endpoint, err := net.ResolveUDPAddr("udp", net.JoinHostPort(ep.Address, strconv.Itoa(ep.Port)))
-	if err != nil {
-		w.setFailed(err)
-		return fmt.Errorf("resolve endpoint: %w", err)
-	}
-
-	wgCfg := wgtypes.Config{
-		PrivateKey:   &privKey,
-		ListenPort:   &port,
-		ReplacePeers: true,
-		Peers: []wgtypes.PeerConfig{
-			{
-				PublicKey:          pubKey,
-				Endpoint:           endpoint,
-				AllowedIPs:         allowed,
-				PersistentKeepalive: 15 * time.Second,
-			},
-		},
-	}
-
-	client, err := wgctrl.New()
-	if err != nil {
-		w.setFailed(err)
-		return fmt.Errorf("wgctrl: %w", err)
-	}
-	defer client.Close()
-
-	if err := client.ConfigureDevice(devName, wgCfg); err != nil {
-		w.setFailed(err)
-		return fmt.Errorf("configure device %s: %w", devName, err)
-	}
-
-	w.enter()
-	w.state = StateConnected
-	w.connTime = time.Now()
-	w.stats = Statistics{}
-	w.leave()
-	return nil
+	err := errors.New("wireguard transport not wired: golang.zx2c4.com/wireguard/wgctrl " +
+		"and wgtypes are not imported; add to go.mod and configure via wgctrl " +
+		"once a WireGuard kernel module/userspace stack is available")
+	w.setFailed(err)
+	return err
 }
 
 // Stop tears down the WireGuard interface.
@@ -167,13 +107,44 @@ func (w *WGTransport) setFailed(err error) {
 	w.leave()
 }
 
-func parsePrivateKey(s string) (wgtypes.Key, error) {
+func parsePrivateKey(s string) (wgtypesKey, error) {
 	if s == "" {
-		return wgtypes.Key{}, errors.New("wireguard private key is empty")
+		return wgtypesKey{}, errors.New("wireguard private key is empty")
 	}
 	b, err := base64.StdEncoding.DecodeString(s)
 	if err != nil {
-		return wgtypes.Key{}, err
+		return wgtypesKey{}, err
 	}
-	return wgtypes.FromRawKey(b)
+	if len(b) != 32 {
+		return wgtypesKey{}, errors.New("wireguard private key must be 32 bytes")
+	}
+	var k wgtypesKey
+	copy(k[:], b)
+	return k, nil
 }
+
+// itoa is a small local integer-to-string helper.
+func itoa(i int) string {
+	if i == 0 {
+		return "0"
+	}
+	var b []byte
+	if i < 0 {
+		b = append([]byte{'-'}, b...)
+		i = -i
+	}
+	for i > 0 {
+		b = append([]byte{byte('0' + i % 10)}, b...)
+		i /= 10
+	}
+	return string(b)
+}
+
+// configureDevice is a placeholder for the wgctrl ConfigureDevice call. It is
+// not invoked until the external wgctrl dependency is wired.
+func configureDevice(devName string, cfg wgtypesConfig) error {
+	return errors.New("wgctrl.ConfigureDevice not wired: add golang.zx2c4.com/wireguard/wgctrl to go.mod")
+}
+
+var _ = configureDevice
+var _ = time.Second
