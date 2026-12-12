@@ -1,0 +1,44 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/schema.json",
+  "build": {
+    "beforeBuildCommand": "",
+    "beforeDevCommand": "",
+    "devPath": "../src",
+    "distDir": "../src"
+  },
+  "package": {
+    "productName": "WARP Client",
+    "version": "0.1.0"
+  },
+  "tauri": {
+    "allowlist": {
+      "all": false,
+      "dialog": { "all": false },
+      "fs": { "all": false },
+      "shell": { "all": false },
+      "notification": { "all": false }
+    },
+    "bundle": {
+      "active": true,
+      "targets": "all",
+      "identifier": "independent.warp.client",
+      "icon": [
+        "icons/32x32.png",
+        "icons/128x128.png",
+        "icons/128x128@2x.png",
+        "icons/icns.icns",
+        "icons/ico.ico"
+      ]
+    },
+    "security": {
+      "csp": null
+    },
+    "windows": [
+      {
+        "title": "WARP Client",
+        "width": 800,
+        "height": 600
+      }
+    ]
+  }
+}

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">WARP Client</string>
+    <string name="app_name_short">WARP</string>
+    <string name="content_description_app_icon">Application icon</string>
+    <string name="vpn_status_connected">Connected</string>
+    <string name="vpn_status_disconnected">Disconnected</string>
+    <string name="vpn_status_preparing">Preparing…</string>
+    <string name="vpn_connect">Connect</string>
+    <string name="vpn_disconnect">Disconnect</string>
+    <string name="vpn_permission_denied">VPN permission required</string>
+    <string name="vpn_error">Error: %s</string>
+</resources>
