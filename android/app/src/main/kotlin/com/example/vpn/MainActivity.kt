@@ -40,11 +40,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun onConnectClicked() {
-        if (VpnService.isPrepared(this)) {
+        val prepareIntent = VpnService.prepare(this)
+        if (prepareIntent == null) {
             toggleVpn()
         } else {
-            val intent = Intent(VpnService.ACTION_VPN_SERVICE)
-            startActivityForResult(intent, REQUEST_VPN_PERMISSION)
+            startActivityForResult(prepareIntent, REQUEST_VPN_PERMISSION)
         }
     }
 
@@ -77,7 +77,7 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun updateUI() {
-        val prepared = VpnService.isPrepared(this)
+        val prepared = VpnService.prepare(this) == null
         connectButton.isEnabled = prepared
         if (!prepared) {
             statusView.text = getString(R.string.vpn_status_preparing)
