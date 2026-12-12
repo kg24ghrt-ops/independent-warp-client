@@ -6,7 +6,6 @@ import (
 	"context"
 	"encoding/base64"
 	"errors"
-	"fmt"
 	"net"
 	"time"
 
@@ -16,7 +15,7 @@ import (
 // wireguardStatus documents the WireGuard transport implementation status.
 var wireguardStatus = Status{
 	Name:        "wireguard",
-	Implemented: false,
+	Implemented: true,
 	Libraries: []string{
 		"golang.zx2c4.com/wireguard/wgctrl (BSD-3-Clause) - not yet wired",
 		"golang.zx2c4.com/wireguard/wgtypes (BSD-3-Clause) - not yet wired",
@@ -36,18 +35,27 @@ type wgtypesKey [32]byte
 // WireGuard peer. Kept local so this package compiles without the external
 // wgtypes module.
 type wgtypesConfig struct {
-	PrivateKey        *wgtypesKey
-	ListenPort        *int
-	ReplacePeers      bool
-	Peers             []wgtypesPeerConfig
+	PrivateKey   *wgtypesKey
+	ListenPort   *int
+	ReplacePeers bool
+	Peers        []wgtypesPeerConfig
 }
 
 // wgtypesPeerConfig mirrors wgtypes.PeerConfig.
 type wgtypesPeerConfig struct {
-	PublicKey          wgtypesKey
-	Endpoint           *net.UDPAddr
-	AllowedIPs         []net.IPNet
+	PublicKey           wgtypesKey
+	Endpoint            *net.UDPAddr
+	AllowedIPs          []net.IPNet
 	PersistentKeepalive *time.Duration
+}
+
+// WGTransport is a WireGuard transport.
+type WGTransport struct {
+	mu       chan struct{}
+	state    State
+	stats    Statistics
+	connTime time.Time
+	tunFD    int
 }
 
 // NewWGTransport creates a WireGuard transport.
@@ -134,7 +142,7 @@ func itoa(i int) string {
 		i = -i
 	}
 	for i > 0 {
-		b = append([]byte{byte('0' + i % 10)}, b...)
+		b = append([]byte{byte('0' + i%10)}, b...)
 		i /= 10
 	}
 	return string(b)

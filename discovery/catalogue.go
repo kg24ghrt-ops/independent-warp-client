@@ -23,15 +23,15 @@ var ErrNoEndpoints = errors.New("discovery: no eligible WARP endpoint")
 
 // Catalogue is a thread-safe endpoint catalogue with health state.
 type Catalogue struct {
-	mu      sync.RWMutex
+	mu        sync.RWMutex
 	endpoints []config.Endpoint
-	cache   map[string]*cachedEntry
-	ttl     time.Duration
+	cache     map[string]*cachedEntry
+	ttl       time.Duration
 }
 
 type cachedEntry struct {
-	ep     config.Endpoint
-	until  time.Time
+	ep    config.Endpoint
+	until time.Time
 }
 
 // NewCatalogue builds a catalogue from a static endpoint list.
@@ -44,7 +44,6 @@ func NewCatalogue(endpoints []config.Endpoint, ttl time.Duration) *Catalogue {
 		if e.Proto == "" {
 			e.Proto = "udp"
 		}
-		e.Enabled = true
 		eps = append(eps, e)
 	}
 	return &Catalogue{
@@ -66,7 +65,6 @@ func (c *Catalogue) SetEndpoints(endpoints []config.Endpoint) {
 		if e.Proto == "" {
 			e.Proto = "udp"
 		}
-		e.Enabled = true
 	}
 	c.endpoints = endpoints
 }
@@ -123,7 +121,7 @@ func itoa(i int) string {
 		i = -i
 	}
 	for i > 0 {
-		b = append([]byte{byte('0' + i % 10)}, b...)
+		b = append([]byte{byte('0' + i%10)}, b...)
 		i /= 10
 	}
 	if neg {
@@ -218,15 +216,15 @@ func SortByLatency(eps []config.Endpoint) {
 // candidates. Each is flagged WARPSupported based on documented support.
 func DefaultEndpoints() []config.Endpoint {
 	return []config.Endpoint{
-		{Address: "162.159.192.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true},
-		{Address: "162.159.193.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true},
-		{Address: "162.159.194.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true},
-		{Address: "162.159.195.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true},
-		{Address: "162.159.196.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true},
-		{Address: "162.159.197.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true},
-		{Address: "162.159.198.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true},
-		{Address: "162.159.199.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true},
-		{Address: "2606:4700:d0::a29f:c01", Port: 2480, Proto: "udp", IPv6: true, WARPSupported: true},
-		{Address: "2606:4700:d1::a29f:c01", Port: 2480, Proto: "udp", IPv6: true, WARPSupported: true},
+		{Address: "162.159.192.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true, Enabled: true},
+		{Address: "162.159.193.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true, Enabled: true},
+		{Address: "162.159.194.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true, Enabled: true},
+		{Address: "162.159.195.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true, Enabled: true},
+		{Address: "162.159.196.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true, Enabled: true},
+		{Address: "162.159.197.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true, Enabled: true},
+		{Address: "162.159.198.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true, Enabled: true},
+		{Address: "162.159.199.1", Port: 2480, Proto: "udp", IPv6: false, WARPSupported: true, Enabled: true},
+		{Address: "2606:4700:d0::a29f:c01", Port: 2480, Proto: "udp", IPv6: true, WARPSupported: true, Enabled: true},
+		{Address: "2606:4700:d1::a29f:c01", Port: 2480, Proto: "udp", IPv6: true, WARPSupported: true, Enabled: true},
 	}
 }

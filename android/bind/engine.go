@@ -76,8 +76,10 @@ func (e *Engine) Transports() (string, error) {
 // wired to a transport.
 type noopTunnel struct{}
 
-func (n *noopTunnel) Start(ctx context.Context, cfg config.Config, ep config.Endpoint) error { return nil }
-func (n *noopTunnel) Stop(ctx context.Context) error                                        { return nil }
-func (n *noopTunnel) State() core.State                                                     { return core.StateDisconnected }
-func (n *noopTunnel) LastError() error                                                      { return nil }
-func (n *noopTunnel) Statistics() core.Statistics                                           { return core.Statistics{} }
+func (n *noopTunnel) Start(ctx context.Context, cfg config.Config, ep config.Endpoint) error {
+	return nil
+}
+func (n *noopTunnel) Stop(ctx context.Context) error { return nil }
+func (n *noopTunnel) State() core.State              { return core.StateDisconnected }
+func (n *noopTunnel) LastError() error               { return nil }
+func (n *noopTunnel) Statistics() core.Statistics    { return core.Statistics{} }

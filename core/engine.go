@@ -49,13 +49,13 @@ type Tunnel interface {
 
 // Statistics are runtime tunnel counters.
 type Statistics struct {
-	BytesIn      uint64        `json:"bytes_in"`
-	BytesOut     uint64        `json:"bytes_out"`
-	PacketsIn    uint64        `json:"packets_in"`
-	PacketsOut   uint64        `json:"packets_out"`
-	ConnectedFor time.Duration `json:"connected_for"`
-	Handshakes   uint64        `json:"handshakes"`
-	LastHandshake time.Time    `json:"last_handshake,omitempty"`
+	BytesIn       uint64        `json:"bytes_in"`
+	BytesOut      uint64        `json:"bytes_out"`
+	PacketsIn     uint64        `json:"packets_in"`
+	PacketsOut    uint64        `json:"packets_out"`
+	ConnectedFor  time.Duration `json:"connected_for"`
+	Handshakes    uint64        `json:"handshakes"`
+	LastHandshake time.Time     `json:"last_handshake,omitempty"`
 }
 
 // Engine orchestrates the connection lifecycle: register -> discover ->
@@ -93,7 +93,8 @@ func (e *Engine) Connect(ctx context.Context, cfg config.Config) error {
 	e.setState(StateConnecting)
 
 	// Stage 1: Registration (separate from tunnel establishment).
-	if err := e.reg.Register(ctx, cfg); err != nil {
+	_, err := e.reg.Register(ctx, cfg)
+	if err != nil {
 		e.recordErr(diagnostics.StageRegistration, err, true)
 		e.setState(StateFailed)
 		return err
@@ -113,7 +114,7 @@ func (e *Engine) Connect(ctx context.Context, cfg config.Config) error {
 		return err
 	}
 	e.diag.Record(diagnostics.Event{
-		Timestamp:   time.Now(),
+		Timestamp: time.Now(),
 		Stage:     diagnostics.StageDiscovery,
 		Severity:  diagnostics.SeverityInfo,
 		Message:   "endpoint selected",
@@ -131,11 +132,11 @@ func (e *Engine) Connect(ctx context.Context, cfg config.Config) error {
 	e.connTime = time.Now()
 	e.setState(StateConnected)
 	e.diag.Record(diagnostics.Event{
-		Timestamp:  time.Now(),
-		Stage:    diagnostics.StageTunnel,
-		Severity: diagnostics.SeverityInfo,
-		Message:  "tunnel established",
-		Endpoint: ep.Address,
+		Timestamp: time.Now(),
+		Stage:     diagnostics.StageTunnel,
+		Severity:  diagnostics.SeverityInfo,
+		Message:   "tunnel established",
+		Endpoint:  ep.Address,
 	})
 	return nil
 }

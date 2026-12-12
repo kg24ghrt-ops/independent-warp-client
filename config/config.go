@@ -78,15 +78,15 @@ type Endpoint struct {
 // DefaultConfig returns a sensible default configuration.
 func DefaultConfig(clientID string) Config {
 	return Config{
-		ClientID:            clientID,
-		Transport:           TransportWireGuard,
-		AutoSelect:          true,
-		DiscoveryCacheTTL:   15 * time.Minute,
-		ConnectTimeout:      30 * time.Second,
-		MaxConnectRetries:   3,
-		RetryBackoff:        2 * time.Second,
-		DNS:                 []string{"1.1.1.1", "1.0.0.1"},
-		ExcludeRanges:       []string{},
+		ClientID:             clientID,
+		Transport:            TransportWireGuard,
+		AutoSelect:           true,
+		DiscoveryCacheTTL:    15 * time.Minute,
+		ConnectTimeout:       30 * time.Second,
+		MaxConnectRetries:    3,
+		RetryBackoff:         2 * time.Second,
+		DNS:                  []string{"1.1.1.1", "1.0.0.1"},
+		ExcludeRanges:        []string{},
 		RegistrationEndpoint: "https://api.cloudflareclient.com/v2a1234",
 	}
 }

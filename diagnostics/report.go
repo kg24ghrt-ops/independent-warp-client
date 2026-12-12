@@ -39,12 +39,12 @@ const (
 
 // Event is a single recorded diagnostic event.
 type Event struct {
-	Timestamp time.Time    `json:"timestamp"`
-	Stage     Stage        `json:"stage"`
-	Severity  Severity     `json:"severity"`
-	Message   string       `json:"message"`
-	Endpoint  string       `json:"endpoint,omitempty"`
-	Err       string       `json:"error,omitempty"`
+	Timestamp time.Time     `json:"timestamp"`
+	Stage     Stage         `json:"stage"`
+	Severity  Severity      `json:"severity"`
+	Message   string        `json:"message"`
+	Endpoint  string        `json:"endpoint,omitempty"`
+	Err       string        `json:"error,omitempty"`
 	Latency   time.Duration `json:"latency_ms,omitempty"`
 }
 
@@ -59,13 +59,13 @@ type FailureRecord struct {
 
 // Report is the connection diagnostics report.
 type Report struct {
-	ClientID     string         `json:"client_id"`
-	SelectedEndpoint string     `json:"selected_endpoint,omitempty"`
-	Transport    string         `json:"transport,omitempty"`
-	Events       []Event        `json:"events"`
-	Failures     []FailureRecord `json:"failures"`
-	Connected    bool           `json:"connected"`
-	LastError    string         `json:"last_error,omitempty"`
+	ClientID         string          `json:"client_id"`
+	SelectedEndpoint string          `json:"selected_endpoint,omitempty"`
+	Transport        string          `json:"transport,omitempty"`
+	Events           []Event         `json:"events"`
+	Failures         []FailureRecord `json:"failures"`
+	Connected        bool            `json:"connected"`
+	LastError        string          `json:"last_error,omitempty"`
 }
 
 // Recorder records diagnostic events and failures.
@@ -79,23 +79,23 @@ type Recorder interface {
 // NewReport creates an empty report.
 func NewReport(clientID string) Report {
 	return Report{
-		ClientID:     clientID,
-		Connected:    false,
-		Events:       []Event{},
-		Failures:     []FailureRecord{},
+		ClientID:  clientID,
+		Connected: false,
+		Events:    []Event{},
+		Failures:  []FailureRecord{},
 	}
 }
 
 // InMemoryRecorder is a thread-safe in-memory diagnostics recorder.
 type InMemoryRecorder struct {
-	mu   chan struct{}
+	mu  chan struct{}
 	rep Report
 }
 
 // NewInMemoryRecorder returns a recorder backed by an in-memory report.
 func NewInMemoryRecorder(clientID string) *InMemoryRecorder {
 	return &InMemoryRecorder{
-		mu: make(chan struct{}, 1),
+		mu:  make(chan struct{}, 1),
 		rep: NewReport(clientID),
 	}
 }

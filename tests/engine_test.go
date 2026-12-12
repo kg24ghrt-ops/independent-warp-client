@@ -8,10 +8,9 @@ import (
 	"testing"
 
 	"independent-warp-client/cloudflare"
-	"independent-warp-client/core"
 	"independent-warp-client/config"
+	"independent-warp-client/core"
 	"independent-warp-client/diagnostics"
-	"independent-warp-client/discovery"
 )
 
 type mockTunnel struct {
@@ -29,10 +28,14 @@ func (m *mockTunnel) Start(ctx context.Context, cfg config.Config, ep config.End
 	m.state = core.StateConnected
 	return nil
 }
-func (m *mockTunnel) Stop(ctx context.Context) error { m.stopC++; m.state = core.StateDisconnected; return nil }
-func (m *mockTunnel) State() core.State              { return m.state }
-func (m *mockTunnel) LastError() error               { return m.err }
-func (m *mockTunnel) Statistics() core.Statistics    { return core.Statistics{} }
+func (m *mockTunnel) Stop(ctx context.Context) error {
+	m.stopC++
+	m.state = core.StateDisconnected
+	return nil
+}
+func (m *mockTunnel) State() core.State           { return m.state }
+func (m *mockTunnel) LastError() error            { return m.err }
+func (m *mockTunnel) Statistics() core.Statistics { return core.Statistics{} }
 
 type mockRegister struct {
 	err error

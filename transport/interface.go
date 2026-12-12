@@ -16,11 +16,11 @@ import (
 type State string
 
 const (
-	StateIdle      State = "idle"
-	StateConnecting State = "connecting"
-	StateConnected State = "connected"
+	StateIdle         State = "idle"
+	StateConnecting   State = "connecting"
+	StateConnected    State = "connected"
 	StateDisconnected State = "disconnected"
-	StateFailed    State = "failed"
+	StateFailed       State = "failed"
 )
 
 // Transport is a tunnel transport implementation. Implementations must be

@@ -6,6 +6,7 @@ import (
 	"context"
 	"errors"
 	"net"
+	"testing"
 	"time"
 
 	"independent-warp-client/config"
@@ -51,9 +52,9 @@ func TestCatalogueEligibleFiltersUnsupported(t *testing.T) {
 
 func TestSelectorPicksLowestLatency(t *testing.T) {
 	cat := discovery.NewCatalogue([]config.Endpoint{
-		{Address: "1.1.1.1", Port: 2480, Proto: "udp", WARPSupported: true},
-		{Address: "2.2.2.2", Port: 2480, Proto: "udp", WARPSupported: true},
-		{Address: "3.3.3.3", Port: 2480, Proto: "udp", WARPSupported: true},
+		{Address: "1.1.1.1", Port: 2480, Proto: "udp", WARPSupported: true, Enabled: true},
+		{Address: "2.2.2.2", Port: 2480, Proto: "udp", WARPSupported: true, Enabled: true},
+		{Address: "3.3.3.3", Port: 2480, Proto: "udp", WARPSupported: true, Enabled: true},
 	}, time.Minute)
 	sel := discovery.NewSelector(cat).WithCheck(func(_ context.Context, ep config.Endpoint, _ time.Duration) (time.Duration, error) {
 		switch ep.Address {

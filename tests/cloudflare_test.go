@@ -11,7 +11,6 @@ import (
 
 	"independent-warp-client/cloudflare"
 	"independent-warp-client/config"
-	"independent-warp-client/security"
 )
 
 type mockStore struct {
@@ -36,13 +35,13 @@ func TestCloudflareRegisterRoundTrip(t *testing.T) {
 		}
 		w.Header().Set("Content-Type", "application/json")
 		json.NewEncoder(w).Encode(map[string]interface{}{
-			"token":    "abcd1234",
-			"account":  "acct-1",
-			"license":  "free",
-			"expires":  "2027-01-01T00:00:00Z",
+			"token":   "abcd1234",
+			"account": "acct-1",
+			"license": "free",
+			"expires": "2027-01-01T00:00:00Z",
 			"config": map[string]interface{}{
-				"peer_public_key":    "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
-				"assigned_endpoint":  "162.159.192.3",
+				"peer_public_key":   "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo=",
+				"assigned_endpoint": "162.159.192.3",
 			},
 		})
 	}))
